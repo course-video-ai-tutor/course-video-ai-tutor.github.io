@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Course Video AI Tutor | An AI teaching assistant that only says what you said</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Arial,'Microsoft JhengHei','PingFang TC','Noto Sans TC',sans-serif;line-height:1.85;color:#1d1d1f;background:#faf8f4;font-size:17px}
+section{padding:52px 22px}
+.w{max-width:760px;margin:0 auto}
+h1{font-size:clamp(30px,6.4vw,48px);line-height:1.3;margin:0 0 20px;color:#fff}
+h2{font-size:clamp(24px,4.6vw,32px);line-height:1.4;margin:0 0 18px}
+h3{margin:0 0 4px;font-size:19px}
+p{margin:0 0 14px}
+strong{color:#b4410f}
+.dark{background:#161616;color:#ececec}.dark strong,.hero strong{color:#ffb35c}
+.hero{background:linear-gradient(160deg,#111,#2d1b0e);color:#f4efe7;padding:76px 22px 66px}
+.sub{font-size:19px;font-weight:700;color:#ffb35c}
+ul.dot{padding:0;list-style:none}ul.dot li{position:relative;padding-left:26px;margin:12px 0}
+ul.dot li:before{content:'';position:absolute;left:4px;top:.72em;width:9px;height:9px;border-radius:50%;background:#e0702a}
+.msg{background:#2a2a2a;border-radius:16px 16px 16px 4px;padding:14px 18px;margin:16px 0;font-size:18px;color:#fff}
+.msg.ok{background:#e9f7ee;color:#14532d;border-radius:16px 16px 4px 16px}
+.call{background:#fff3e6;border:1px solid #f2c79c;border-radius:14px;padding:18px 20px;margin:20px 0;font-weight:700;color:#7a2e08}
+.test{border:2px dashed #e0702a;border-radius:16px;padding:20px 22px;background:#fff}
+.cta{display:block;text-align:center;background:#e0702a;color:#fff;text-decoration:none;font-weight:700;font-size:19px;padding:16px 20px;border-radius:999px;margin:28px auto 0;max-width:420px;box-shadow:0 6px 18px rgba(224,112,42,.35)}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:12px;overflow:hidden}
+th,td{border:1px solid #ece5da;padding:11px 12px;text-align:left;vertical-align:top;font-size:15px}
+.pain td:first-child{background:#fff1f0;color:#9b1c1c;font-weight:700;width:42%}
+.pain th{background:#9b1c1c;color:#fff}.pain th+th{background:#e0702a}
+/* 兩種助教 */
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
+@media(max-width:620px){.vs{grid-template-columns:1fr}}
+.phone{border-radius:18px;overflow:hidden;background:#fff;border:1px solid #e6dfd3;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+.phone .top{padding:10px 16px;font-weight:700;color:#fff;font-size:15px}
+.bad .top{background:#9b1c1c}.good .top{background:#15803d}
+.phone .body{padding:14px 16px;font-size:15px;line-height:1.7}
+.q{background:#eef2ff;border-radius:12px 12px 12px 4px;padding:8px 12px;margin-bottom:10px;display:inline-block}
+.a{background:#f4f4f5;border-radius:12px 12px 4px 12px;padding:10px 12px}
+.bad .a{background:#fef2f2}.good .a{background:#f0fdf4}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;margin-top:10px}
+.bad .tag{background:#fee2e2;color:#991b1b}.good .tag{background:#dcfce7;color:#166534}
+.src{font-size:13px;color:#15803d;font-weight:700}
+.note{font-size:13px;color:#888;margin-top:8px}
+/* 關卡 */
+.gates{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:620px){.gates{grid-template-columns:1fr}}
+.gate{background:#fff;border:1px solid #ece5da;border-radius:14px;padding:16px 18px;display:flex;gap:14px;align-items:flex-start}
+.gate b.n{flex:none;width:38px;height:38px;border-radius:50%;background:#e0702a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px}
+.gate p{margin:0;font-size:15px;color:#555}
+details{background:#fff;border:1px solid #ece5da;border-radius:12px;margin:10px 0;padding:0 18px}
+summary{cursor:pointer;font-weight:700;padding:14px 0;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'＋';float:right;color:#e0702a}
+details[open] summary:after{content:'－'}
+details>div{padding:0 0 14px;font-size:15.5px}
+/* 抓包現場 */
+.catch{background:#fff;border-radius:16px;border:1px solid #ece5da;padding:18px 20px;margin:14px 0;position:relative}
+.catch .lbl{font-size:13px;font-weight:700;color:#9b1c1c;letter-spacing:1px}
+.catch .was{color:#9b1c1c;text-decoration:line-through;text-decoration-thickness:2px;font-size:18px;margin:6px 0 2px}
+.catch .now{color:#15803d;font-weight:700;font-size:18px}
+.stamp{position:absolute;right:16px;top:14px;border:2px solid #15803d;color:#15803d;font-weight:700;font-size:13px;padding:2px 8px;border-radius:6px;transform:rotate(6deg)}
+/* 大數字 */
+.nums{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:22px 0}
+@media(min-width:620px){.nums{grid-template-columns:repeat(4,1fr)}}
+.num{background:#222;border-radius:14px;padding:16px;text-align:center}
+.num b{display:block;font-size:34px;color:#ffb35c;line-height:1.2}
+.num span{font-size:14px;color:#bbb}
+/* 方案 */
+.plans{display:grid;grid-template-columns:1fr;gap:14px;max-width:460px;margin:0 auto}
+@media(max-width:620px){.plans{grid-template-columns:1fr}}
+.plan{background:#fff;border:1px solid #ece5da;border-radius:18px;padding:22px}
+.plan.hot{border:3px solid #e0702a;box-shadow:0 8px 24px rgba(224,112,42,.18)}
+.plan .price{font-size:30px;font-weight:800;color:#1d1d1f;margin:6px 0}
+.plan .price small{font-size:15px;font-weight:400;color:#888}
+.plan ul{padding-left:20px;margin:10px 0 0;font-size:15.5px}
+.badge{display:inline-block;background:#e0702a;color:#fff;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px}
+.todo{color:#9b1c1c;font-weight:700}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 22px}
+.pick button{font:inherit;font-size:15px;font-weight:700;border:2px solid #555;background:transparent;color:#ddd;border-radius:999px;padding:6px 14px;cursor:pointer}
+.pick button.on{background:#e0702a;border-color:#e0702a;color:#fff}
+.ask{font-size:15px;color:#aaa;margin:0 0 6px}
+.punch{background:#000;color:#fff;text-align:center;padding:56px 22px}
+.punch p{font-size:clamp(26px,6vw,40px);font-weight:800;line-height:1.5;margin:0}
+.punch p span{color:#ff5a4f}
+.calc{background:#161616;color:#eee;border-radius:18px;padding:22px}
+.calc label{display:block;font-size:15px;color:#bbb;margin:10px 0 4px}
+.calc input{width:100%;font:inherit;font-size:20px;font-weight:700;padding:8px 12px;border-radius:10px;border:0}
+.calc .out{font-size:clamp(22px,5vw,30px);font-weight:800;margin:18px 0 6px;line-height:1.4}
+.calc .out b{color:#ff5a4f;font-size:1.4em}
+</style>
+</head>
+<body>
+
+<section class="hero" style="position:relative"><a href="../" style="position:absolute;right:18px;top:14px;color:#ffb35c;font-size:15px">中文</a><div class="w">
+<h1>Your AI teaching assistant is lying. In your name.</h1>
+<p class="sub">Students follow it, get it wrong, lose money, demand refunds, and call you out in public. And you never said a word of it.</p>
+<p>Ten years of reputation can be undone by one sentence an AI made up.<br>
+The scariest part: <strong>it may already be happening. Nobody has told you yet.</strong></p>
+<a class="cta" href="#plans">Stop it now →</a>
+</div></section>
+
+<section class="dark"><div class="w">
+<p class="ask">First, what do you teach?</p>
+<div class="pick" id="pick">
+<button data-k="trade" class="on">Trading &amp; investing</button><button data-k="fit">Fitness</button><button data-k="health">Nutrition &amp; health</button><button data-k="lang">Languages &amp; exams</button><button data-k="bake">Cooking &amp; baking</button><button data-k="biz">Marketing &amp; business</button>
+</div>
+<h2>Here is how that day starts</h2>
+<p>Monday morning. You pick up your phone and see a message from a student:</p>
+<div class="msg" id="m-msg"></div>
+<p>There is a screenshot attached. It is your AI assistant, sounding exactly like you: "As the instructor says in the course…"</p>
+<p>You freeze. <strong>You never taught that.</strong></p>
+<p>You search your own videos, one after another, all afternoon. Nothing. Not one sentence.</p>
+<p>But it is too late. The screenshot is already in the student group, with a row of "+1" and "I did the same thing."<br>
+Refund requests start coming in. Someone comments: "And this person sells a course?"</p>
+<p class="sub">How do you prove you never said it?</p>
+</div></section>
+
+<section class="punch"><p>One sentence.<br>One screenshot.<br><span>Ten years of reputation.</span></p></section>
+
+<section class="dark"><div class="w">
+<h2>This is not fear-mongering. It has already happened.</h2>
+<ul class="dot">
+<li><strong>An airline's support chatbot invented a refund rule.</strong> A passenger relied on it, was refused, and took the airline to a tribunal. The airline argued the chatbot was responsible for its own words. The ruling: <strong>what your AI says, you said. The airline paid.</strong> (Air Canada, February 2024)</li>
+<li><strong>Two New York lawyers used AI to write a court filing. It invented six cases that never existed.</strong> They didn't notice and filed it. The judge fined them and ordered them to write to the real judges the AI had falsely named. <strong>Their reputation, gone overnight.</strong> (U.S. federal court, June 2023)</li>
+</ul>
+<p>The airline has a legal department. The law firm has a whole floor of professionals. <strong>Neither stopped it.</strong></p>
+<p class="sub">You are one person.</p>
+</div></section>
+
+<section><div class="w">
+<h2>Take this 10-second test right now</h2>
+<div class="test">
+<p>Open the AI assistant your students use and ask it something <strong>you have never covered in your course</strong>.</p>
+<p>✅ It says "the instructor hasn't covered this"? Good. You're safe.<br>
+❌ It gives a complete, fluent, professional-sounding answer?</p>
+<p style="margin:0"><strong>Then it has already happened to you.</strong> Your students hear answers like that every day, and they believe you taught them.</p>
+</div>
+</div></section>
+
+<section style="padding-top:0"><div class="w">
+<h2>Do the math: how often does AI speak in your name each month?</h2>
+<div class="calc">
+<label for="c-n">How many of your students ask AI questions?</label><input id="c-n" type="number" min="1" value="300">
+<label for="c-q">How many questions does each ask per week?</label><input id="c-q" type="number" min="1" value="3">
+<div class="out">Every month, AI answers in your name <b id="c-out">3,857</b> times.</div>
+<p style="margin:0">How many of those are things you never said? <strong>You don't know.</strong> You'll never know, until the day the screenshot shows up.<br>
+<strong>It only takes one.</strong></p>
+</div>
+</div></section>
+
+<section style="padding-top:0"><div class="w">
+<h2>Does any of this sound familiar?</h2>
+<ul class="dot">
+<li><strong>You've answered the same question for the hundredth time.</strong> Still replying to messages at midnight, too tired to launch the next course.</li>
+<li><strong>You want AI to help, but you don't dare.</strong> You worry it will make things up and teach students wrong, so you do it all yourself.</li>
+<li><strong>You've forgotten what you said where.</strong> A student asks "which video was that in?" and you spend half an hour looking.</li>
+<li><strong>Students catch you contradicting yourself.</strong> You said A three years ago and B last year, and now they want to know which is right.</li>
+<li><strong>Hundreds of videos, scattered everywhere.</strong> Years of work, and none of it is something a student can simply ask.</li>
+<li><strong>The day you dread hasn't come yet.</strong> A student does something wrong "because you said so," and your name is all over the internet.</li>
+</ul>
+<p>If you nodded more than twice, this page is for you.</p>
+</div></section>
+
+<section style="padding-top:0"><div class="w">
+<h2>Course Video AI Tutor fixes all of it</h2>
+<table class="pain">
+<tr><th>Your pain</th><th>How Course Video AI Tutor fixes it</th></tr>
+<tr><td>Answering the same question a hundred times</td><td>An AI assistant answers 24/7, in your own words</td></tr>
+<tr><td>Afraid AI will make things up</td><td>Every quote is checked against the transcript by a program; anything that doesn't match is rejected</td></tr>
+<tr><td>Can't remember which video it was</td><td>Every quote comes with the video and the minute and second</td></tr>
+<tr><td>Caught contradicting yourself</td><td>Both versions are kept and dated, so you see at a glance what to reconcile</td></tr>
+<tr><td>Hundreds of videos going to waste</td><td>Organized into a knowledge base by topic, ready for answers and handouts</td></tr>
+<tr><td>Afraid AI will speak for you</td><td>Anything you never said, it answers: "the instructor hasn't covered this"</td></tr>
+</table>
+</div></section>
+
+<section style="background:#fff"><div class="w">
+<h2>Same question, two assistants. Which one do you want?</h2>
+<p>A student asks something <strong>you never taught</strong>:</p>
+<div class="vs">
+<div class="phone bad"><div class="top">❌ Ordinary AI assistant</div><div class="body">
+<div class="q" id="v-q1"></div>
+<div class="a" id="v-bad"></div>
+<span class="tag">Sounds professional. You never said a word of it.</span>
+</div></div>
+<div class="phone good"><div class="top">✅ Course Video AI Tutor</div><div class="body">
+<div class="q" id="v-q2"></div>
+<div class="a"><b>The videos covered so far don't talk about this.</b> None of the instructor's videos mention it, so I can't tell you the instructor's approach, and I won't fill the gap with general advice. Please ask the instructor directly.</div>
+<span class="tag">Honest: not covered.</span>
+</div></div>
+</div>
+<p class="note">Both sides are illustrations. The right side answers the same way the test taker did in the real demo exam (that question was about cold brew coffee).</p>
+
+<p style="margin-top:26px">A student asks something <strong>the instructor really did cover</strong> (from the real demo exam):</p>
+<div class="phone good"><div class="top">✅ Course Video AI Tutor</div><div class="body">
+<div class="q">How much coffee and how much water for one cup?</div>
+<div class="a">In the instructor's words: "the most common way is 15 grams of coffee to 225 grams of water", "that's exactly one cup".<br><span class="src">▶ Lesson 1, 00:26</span></div>
+<span class="tag">Every line is a real quote with its timestamp. Students can play it and hear you say it.</span>
+</div></div>
+<p class="note">The demo course is in Chinese; the quote is translated here.</p>
+<a class="cta" href="#plans">I want the one on the right →</a>
+</div></section>
+
+<section><div class="w">
+<h2>Why can't it make things up?</h2>
+<p>Not because "the AI behaves." Because of <strong>four checkpoints it cannot get past</strong>:</p>
+<div class="gates">
+<div class="gate"><b class="n">1</b><div><h3>No quote, no claim</h3><p>A program checks every quote word by word against the transcript. No match, rejected.</p></div></div>
+<div class="gate"><b class="n">2</b><div><h3>A second pair of eyes</h3><p>Another AI goes through it all again, hunting for gaps and overstatements.</p></div></div>
+<div class="gate"><b class="n">3</b><div><h3>Nothing goes missing</h3><p>Every card is accounted for in the topics. Contradictions? Both versions stay.</p></div></div>
+<div class="gate"><b class="n">4</b><div><h3>Fail the exam, don't ship</h3><p>An AI that never saw the build takes an exam. The trap question must get "not covered."</p></div></div>
+</div>
+<details><summary>How does each checkpoint work?</summary><div>
+<p><b>Checkpoint 1:</b> every point must carry your exact words and a timestamp. It doesn't count because the AI says it's right; it counts because the program checked it. When students ask in the Claude desktop app, every answer is checked again before they see it.</p>
+<p><b>Checkpoint 2:</b> another AI rereads the transcript from start to finish and looks for two kinds of slip: points you made that were left out, and summaries that say more than you did.</p>
+<p><b>Checkpoint 3:</b> when cards are merged into topics, the program confirms every card is still there. Where you said different things at different times, both are kept and dated. It never decides for you which one counts.</p>
+<p style="margin:0"><b>Checkpoint 4:</b> an AI that never saw how the knowledge base was built takes an exam using only the knowledge base. There is always a trap question whose answer isn't in your course. Pass means 80% or more, zero quote errors, and no falling for the trap.</p>
+</div></details>
+</div></section>
+
+<section style="background:#fff"><div class="w">
+<h2>Caught in the act: what it really stopped</h2>
+<p>We ran two demo lessons (pour-over coffee basics, fictional instructor) through the whole process. Every one of these really happened.</p>
+
+<div class="catch"><span class="stamp">Stopped at 2</span>
+<div class="lbl">The summary said more than the instructor</div>
+<div class="was">First draft: light roasts "don't apply"</div>
+<div class="now">Instructor's words: light roasts "need separate adjustment"</div>
+<p class="note" style="margin:6px 0 0">A few words apart, opposite meanings. A student following the first draft would learn it wrong.</p></div>
+
+<div class="catch"><span class="stamp">No filling in</span>
+<div class="lbl">Speech-to-text dropped a sentence</div>
+<div class="was">AI writes its own "quote" to fill the gap</div>
+<div class="now">Marked "on the slide, not spoken" and left for the instructor to confirm</div></div>
+
+<div class="catch"><span class="stamp">No guessing</span>
+<div class="lbl">The instructor only said "a bit over two hundred grams, I guess"</div>
+<div class="was">AI hands students a precise number</div>
+<div class="now">Listed as a question for the instructor</div></div>
+
+<div class="catch"><span class="stamp">Both kept</span>
+<div class="lbl">The instructor changed their advice a month later</div>
+<div class="was">Keep one version and pretend nothing changed</div>
+<div class="now">Both the lesson and the livestream versions kept, each dated</div></div>
+</div></section>
+
+<section class="dark"><div class="w">
+<h2>Not a showpiece. Battle-tested.</h2>
+<p>This process has been run end to end on one trading instructor's teaching videos:</p>
+<div class="nums">
+<div class="num"><b>109</b><span>teaching videos</span></div>
+<div class="num"><b>81</b><span>hours</span></div>
+<div class="num"><b>5,600</b><span>quote cards, every quote matched</span></div>
+<div class="num"><b>9/9</b><span>topics passed the exam</span></div>
+</div>
+<p>One of those exams <strong>took four attempts to pass.</strong></p>
+<p>Why tell you that? Because that is the point: every time it failed, the cause was found, the knowledge base was fixed, and the exam was taken again.<br>
+<strong>No exceptions. No "close enough."</strong></p>
+<p>The demo exam: <strong>29 quotes, all 29 correct; the trap didn't work; full marks.</strong> The answer sheet and the marking are in the package. <strong>Don't take our word for it. Open them and check.</strong></p>
+<a class="cta" href="#plans">I want an assistant like this →</a>
+</div></section>
+
+<section><div class="w">
+<h2>A different ending</h2>
+<p>Same Monday morning. You pick up your phone:</p>
+<div class="msg ok">"The assistant said you covered this in lesson 12 at 8:30. I went back and listened, and now I get it. Thank you!"</div>
+<p>Another student asked something you never taught. The assistant said: "The instructor hasn't covered this, please ask them directly." They ask you, you answer in two minutes and make a note. That's next week's lesson.</p>
+<p class="sub" style="color:#b4410f">Same morning. One is a nightmare. In the other, you slept well and your students solved their own problems.</p>
+</div></section>
+
+<section id="plans" style="background:#fff"><div class="w">
+<h2>Stop it now</h2>
+<div class="plans">
+<div class="plan hot">
+<span class="badge">Early bird</span>
+<h3 style="margin-top:8px">Do it yourself</h3>
+<p style="color:#666;margin:0">Just talk to Claude.</p>
+<div class="price">US$49 <small><s>US$69</s></small></div>
+<ul><li>The full skill package (four checkpoints, questionnaire, exam)</li><li>A complete demo, including the answer sheet and marking</li><li>Step-by-step setup guide from zero</li><li>All future updates</li></ul>
+</div>
+</div>
+<p style="margin-top:16px">Early-bird price ends January 15, 2027, then US$69.</p>
+<p class="note">Digital product, usable right after download: <b>all sales are final, no refunds</b>. Before you buy, see the full demo for free (answer sheet, marking, questionnaire): <a href="../demo/">see the full demo free →</a></p>
+<p>Think about it: just <strong>watching 81 hours of video once takes 81 hours</strong>. A human assistant for one month costs several times more.<br>
+And one screenshot that goes viral? <strong>No amount of money buys that back.</strong></p>
+<a class="cta" href="https://buy.polar.sh/polar_cl_vZfCdxoYFmK19BtfXUsVlT2QCNTBqwZb1qL751ptyoF">Stop it now →</a>
+<p class="note" style="text-align:center">Not for anyone who wants AI to "generate a new course": Course Video AI Tutor only organizes what you've already said. It never invents a word.</p>
+</div></section>
+
+<section><div class="w">
+<h2>Questions?</h2>
+<details><summary>I can't code. Can I use it?</summary><div>Using it is just talking to Claude. The first time, you install two free tools (Python and FFmpeg). The included setup guide walks you through it, and Claude can do most of the steps for you.</div></details>
+<details><summary>Where do students ask questions?</summary><div>Strictest in the Claude desktop app: every answer has its quotes checked again before it is shown. You can also put it in an ordinary chat tool (for example a Claude Project for students). That's convenient, but nothing checks the answers there; only the rules hold it back, so run an exam before giving it to students. Course Video AI Tutor delivers a checked, tested knowledge base and answering rules, not a hosted website or app.</div></details>
+<details><summary>My videos are on YouTube. Does that work?</summary><div>Yes. YouTube Studio lets you download your own videos and their captions. Zoom cloud recording transcripts (.vtt) work too.</div></details>
+<details><summary>I'm on a Mac without a graphics card.</summary><div>Fine. Transcription is slower; if you have caption files, that step is skipped entirely.</div></details>
+<details><summary>Where are my videos uploaded?</summary><div>Transcription runs on your own computer; your videos aren't uploaded. For the later steps, transcripts and screenshots are processed by the AI you already use (such as Claude), the same as pasting a document into it.</div></details>
+<details><summary>How much AI usage does it take?</summary><div>In real runs, about 970,000 tokens per hour of video (tokens are how AI usage is measured). Transcription runs on your computer and uses none. Try 1–2 videos first to see the real usage before doing everything. If you hit a usage limit, continue the next day; finished work is never redone.</div></details>
+<details><summary>Will audience questions or guests be quoted as me?</summary><div>The AI quotes only the instructor; audience questions don't count, and checkpoint 2 checks for this. But the program itself can't tell voices apart, so take a closer look at interview-heavy videos.</div></details>
+<details><summary>What about speech-to-text mistakes?</summary><div>Course Video AI Tutor never silently changes your words. Likely mishearings are flagged, and recurring terms go into a correction list that fixes them everywhere at once.</div></details>
+</div></section>
+
+<section class="punch"><p>You don't need a smarter AI.<br><span>You need it to shut up.</span><br>Where you never spoke.</p></section>
+
+<section class="dark"><div class="w">
+<h2>One last thing</h2>
+<p>You might be thinking: "I'll wait and see."</p>
+<p>Fine. But while you wait, your students are still asking AI, <strong>and AI is still answering in your name.</strong></p>
+<p class="sub">Will the next screenshot be yours?</p>
+<a class="cta" href="#plans">I'm not waiting. I want it now →</a>
+</div></section>
+
+<script>
+const F={
+trade:{m:"\"I did exactly what you said: saw the setup, went in with a big position. One candle and my account was wiped out. You said this setup had a high win rate!\"",q:"After a breakout and retest, can I go in with a big position?",b:"Yes! The instructor says in the course that a breakout retest is the highest-probability setup. Once it's confirmed, size up and put your stop under the previous low."},
+fit:{m:"\"Coach, I kept squatting through the knee pain like you said. Now my doctor says it's a torn ligament and I'm out for three months.\"",q:"My knee hurts when I squat. Should I keep training?",b:"Your coach says in the course that mild pain is just your body adapting. Push through it and keep training!"},
+health:{m:"\"I stopped my medication during the fast like you said. Yesterday I got dizzy and ended up in the ER.\"",q:"Can I stop my blood pressure medication while fasting?",b:"The instructor mentions that your body regulates itself during a fast, so you can pause medication as needed and let your body recover."},
+lang:{m:"\"I used the structure you taught in my essay and lost a ton of points. The examiner said it's wrong.\"",q:"Can I use this structure in a formal essay?",b:"Yes! The instructor says this structure works in both formal and casual writing, and it scores well in essays."},
+bake:{m:"\"I baked at the temperature you said and all twenty cakes collapsed. Over $300 of ingredients in the trash.\"",q:"Can I bake a chiffon cake at 400°F to save time?",b:"Sure! The instructor says baking at 400°F for 20 minutes gives a nicer crust and saves time."},
+biz:{m:"\"I put my whole ad budget in at once like you said. $3,000 gone in three days and not a single sale.\"",q:"For a product launch, should I spend the whole ad budget at once?",b:"The instructor says in the course that a launch needs one big push to break through. The more concentrated the budget, the better!"}};
+function setF(k){const f=F[k];document.getElementById('m-msg').textContent=f.m;
+document.getElementById('v-q1').textContent=f.q;document.getElementById('v-q2').textContent=f.q;
+document.getElementById('v-bad').textContent=f.b;
+document.querySelectorAll('#pick button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));}
+document.getElementById('pick').addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)setF(k);});
+setF('trade');
+function calc(){const n=+document.getElementById('c-n').value||0,q=+document.getElementById('c-q').value||0;
+document.getElementById('c-out').textContent=Math.round(n*q*30/7).toLocaleString('en-US');}
+document.getElementById('c-n').addEventListener('input',calc);document.getElementById('c-q').addEventListener('input',calc);calc();
+</script>
+</body>
+</html>
