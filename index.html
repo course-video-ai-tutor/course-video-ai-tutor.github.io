@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>課程影片 AI 助教｜你的 AI 助教，只說你講過的話</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Microsoft JhengHei','PingFang TC','Noto Sans TC',sans-serif;line-height:1.85;color:#1d1d1f;background:#faf8f4;font-size:17px}
+section{padding:52px 22px}
+.w{max-width:760px;margin:0 auto}
+h1{font-size:clamp(30px,6.4vw,48px);line-height:1.3;margin:0 0 20px;color:#fff}
+h2{font-size:clamp(24px,4.6vw,32px);line-height:1.4;margin:0 0 18px}
+h3{margin:0 0 4px;font-size:19px}
+p{margin:0 0 14px}
+strong{color:#b4410f}
+.dark{background:#161616;color:#ececec}.dark strong,.hero strong{color:#ffb35c}
+.hero{background:linear-gradient(160deg,#111,#2d1b0e);color:#f4efe7;padding:76px 22px 66px}
+.sub{font-size:19px;font-weight:700;color:#ffb35c}
+ul.dot{padding:0;list-style:none}ul.dot li{position:relative;padding-left:26px;margin:12px 0}
+ul.dot li:before{content:'';position:absolute;left:4px;top:.72em;width:9px;height:9px;border-radius:50%;background:#e0702a}
+.msg{background:#2a2a2a;border-radius:16px 16px 16px 4px;padding:14px 18px;margin:16px 0;font-size:18px;color:#fff}
+.msg.ok{background:#e9f7ee;color:#14532d;border-radius:16px 16px 4px 16px}
+.call{background:#fff3e6;border:1px solid #f2c79c;border-radius:14px;padding:18px 20px;margin:20px 0;font-weight:700;color:#7a2e08}
+.test{border:2px dashed #e0702a;border-radius:16px;padding:20px 22px;background:#fff}
+.cta{display:block;text-align:center;background:#e0702a;color:#fff;text-decoration:none;font-weight:700;font-size:19px;padding:16px 20px;border-radius:999px;margin:28px auto 0;max-width:420px;box-shadow:0 6px 18px rgba(224,112,42,.35)}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:12px;overflow:hidden}
+th,td{border:1px solid #ece5da;padding:11px 12px;text-align:left;vertical-align:top;font-size:15px}
+.pain td:first-child{background:#fff1f0;color:#9b1c1c;font-weight:700;width:42%}
+.pain th{background:#9b1c1c;color:#fff}.pain th+th{background:#e0702a}
+/* 兩種助教 */
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
+@media(max-width:620px){.vs{grid-template-columns:1fr}}
+.phone{border-radius:18px;overflow:hidden;background:#fff;border:1px solid #e6dfd3;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+.phone .top{padding:10px 16px;font-weight:700;color:#fff;font-size:15px}
+.bad .top{background:#9b1c1c}.good .top{background:#15803d}
+.phone .body{padding:14px 16px;font-size:15px;line-height:1.7}
+.q{background:#eef2ff;border-radius:12px 12px 12px 4px;padding:8px 12px;margin-bottom:10px;display:inline-block}
+.a{background:#f4f4f5;border-radius:12px 12px 4px 12px;padding:10px 12px}
+.bad .a{background:#fef2f2}.good .a{background:#f0fdf4}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;margin-top:10px}
+.bad .tag{background:#fee2e2;color:#991b1b}.good .tag{background:#dcfce7;color:#166534}
+.src{font-size:13px;color:#15803d;font-weight:700}
+.note{font-size:13px;color:#888;margin-top:8px}
+/* 關卡 */
+.gates{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:620px){.gates{grid-template-columns:1fr}}
+.gate{background:#fff;border:1px solid #ece5da;border-radius:14px;padding:16px 18px;display:flex;gap:14px;align-items:flex-start}
+.gate b.n{flex:none;width:38px;height:38px;border-radius:50%;background:#e0702a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px}
+.gate p{margin:0;font-size:15px;color:#555}
+details{background:#fff;border:1px solid #ece5da;border-radius:12px;margin:10px 0;padding:0 18px}
+summary{cursor:pointer;font-weight:700;padding:14px 0;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'＋';float:right;color:#e0702a}
+details[open] summary:after{content:'－'}
+details>div{padding:0 0 14px;font-size:15.5px}
+/* 抓包現場 */
+.catch{background:#fff;border-radius:16px;border:1px solid #ece5da;padding:18px 20px;margin:14px 0;position:relative}
+.catch .lbl{font-size:13px;font-weight:700;color:#9b1c1c;letter-spacing:1px}
+.catch .was{color:#9b1c1c;text-decoration:line-through;text-decoration-thickness:2px;font-size:18px;margin:6px 0 2px}
+.catch .now{color:#15803d;font-weight:700;font-size:18px}
+.stamp{position:absolute;right:16px;top:14px;border:2px solid #15803d;color:#15803d;font-weight:700;font-size:13px;padding:2px 8px;border-radius:6px;transform:rotate(6deg)}
+/* 大數字 */
+.nums{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:22px 0}
+@media(min-width:620px){.nums{grid-template-columns:repeat(4,1fr)}}
+.num{background:#222;border-radius:14px;padding:16px;text-align:center}
+.num b{display:block;font-size:34px;color:#ffb35c;line-height:1.2}
+.num span{font-size:14px;color:#bbb}
+/* 方案 */
+.plans{display:grid;grid-template-columns:1fr;gap:14px;max-width:460px;margin:0 auto}
+@media(max-width:620px){.plans{grid-template-columns:1fr}}
+.plan{background:#fff;border:1px solid #ece5da;border-radius:18px;padding:22px}
+.plan.hot{border:3px solid #e0702a;box-shadow:0 8px 24px rgba(224,112,42,.18)}
+.plan .price{font-size:30px;font-weight:800;color:#1d1d1f;margin:6px 0}
+.plan .price small{font-size:15px;font-weight:400;color:#888}
+.plan ul{padding-left:20px;margin:10px 0 0;font-size:15.5px}
+.badge{display:inline-block;background:#e0702a;color:#fff;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px}
+.todo{color:#9b1c1c;font-weight:700}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 22px}
+.pick button{font:inherit;font-size:15px;font-weight:700;border:2px solid #555;background:transparent;color:#ddd;border-radius:999px;padding:6px 14px;cursor:pointer}
+.pick button.on{background:#e0702a;border-color:#e0702a;color:#fff}
+.ask{font-size:15px;color:#aaa;margin:0 0 6px}
+.punch{background:#000;color:#fff;text-align:center;padding:56px 22px}
+.punch p{font-size:clamp(26px,6vw,40px);font-weight:800;line-height:1.5;margin:0}
+.punch p span{color:#ff5a4f}
+.calc{background:#161616;color:#eee;border-radius:18px;padding:22px}
+.calc label{display:block;font-size:15px;color:#bbb;margin:10px 0 4px}
+.calc input{width:100%;font:inherit;font-size:20px;font-weight:700;padding:8px 12px;border-radius:10px;border:0}
+.calc .out{font-size:clamp(22px,5vw,30px);font-weight:800;margin:18px 0 6px;line-height:1.4}
+.calc .out b{color:#ff5a4f;font-size:1.4em}
+</style>
+</head>
+<body>
+
+<section class="hero" style="position:relative"><a href="en/" style="position:absolute;right:18px;top:14px;color:#ffb35c;font-size:15px">English</a><div class="w">
+<h1>你的 AI 助教，正在用你的名字說謊。</h1>
+<p class="sub">學生照做、做錯、虧錢、要退費、公開罵你——而那句話，你這輩子從來沒說過。</p>
+<p>你辛苦十年建立的名聲，只需要一句 AI 編出來的話，就能毀掉。<br>
+最恐怖的是：<strong>它現在可能已經發生了，只是還沒有人告訴你。</strong></p>
+<a class="cta" href="#plans">我要馬上擋住它 →</a>
+</div></section>
+
+<section class="dark"><div class="w">
+<p class="ask">先告訴我，你教什麼？</p>
+<div class="pick" id="pick">
+<button data-k="trade" class="on">投資交易</button><button data-k="fit">健身運動</button><button data-k="health">營養健康</button><button data-k="lang">語言考試</button><button data-k="bake">料理烘焙</button><button data-k="biz">行銷創業</button>
+</div>
+<h2>這一天，會這樣開始</h2>
+<p>星期一早上，你打開手機，看到一則學生私訊：</p>
+<div class="msg" id="m-msg"></div>
+<p>下面附了一張截圖。是你的 AI 助教的回答，口氣跟你一模一樣，還寫著「老師在課程裡說過……」</p>
+<p>你愣住了。<strong>你從來沒教過這個。</strong></p>
+<p>你翻遍自己的影片，一支一支找，找了一整個下午。沒有。一句都沒有。</p>
+<p>可是已經太晚了。截圖已經被貼進學員群組，下面一排「+1」「我也是照這個做的」。<br>
+有人開始私訊你要退費。有人在留言區寫：「這種老師也敢開課？」</p>
+<p class="sub">你要怎麼證明，那句話不是你說的？</p>
+</div></section>
+
+<section class="punch"><p>一句話。<br>一張截圖。<br><span>十年的名聲。</span></p></section>
+
+<section class="dark"><div class="w">
+<h2>這不是危言聳聽。它已經發生過了。</h2>
+<ul class="dot">
+<li><strong>一家航空公司的客服 AI，自己編了一條退票規定。</strong>旅客照做，被拒絕退款，告上法庭。航空公司辯稱「那是 AI 自己講的」。法庭判決：<strong>AI 說的，就是你說的。公司照賠。</strong>（加拿大航空，2024 年 2 月）</li>
+<li><strong>兩位美國律師用 AI 寫訴狀，AI 編出了六個根本不存在的判例。</strong>他們沒發現，直接交給法院。結果被法官罰款，還被命令寫信通知那些「被 AI 冒名」的真實法官。<strong>名聲，一夕之間全毀。</strong>（紐約聯邦法院，2023 年 6 月）</li>
+</ul>
+<p>航空公司有法務團隊，律師事務所有一整層的專業人士。<strong>他們都沒擋住。</strong></p>
+<p class="sub">你只有一個人。</p>
+</div></section>
+
+<section><div class="w">
+<h2>現在就做這個 10 秒鐘測試</h2>
+<div class="test">
+<p>打開你給學生用的 AI 助教，問它一個 <strong>你從來沒在課裡講過</strong> 的問題。</p>
+<p>✅ 它回答「老師沒有講過這個」？恭喜你，你很安全。<br>
+❌ 它給了你一個完整、流暢、聽起來很專業的答案？</p>
+<p style="margin:0"><strong>那你已經中招了。</strong>你的學生每天都在聽到這樣的答案，而且他們以為，那就是你教的。</p>
+</div>
+</div></section>
+
+<section style="padding-top:0"><div class="w">
+<h2>算算看：AI 每個月用你的名字開口幾次？</h2>
+<div class="calc">
+<label for="c-n">你有多少學生在用 AI 問問題？</label><input id="c-n" type="number" min="1" value="300">
+<label for="c-q">每個人一個星期問幾題？</label><input id="c-q" type="number" min="1" value="3">
+<div class="out">每個月，AI 用你的名字回答 <b id="c-out">3,900</b> 次。</div>
+<p style="margin:0">其中有幾次是你沒講過的？<strong>你不知道。</strong>你永遠不會知道——直到截圖出現的那一天。<br>
+<strong>只要一次，就夠了。</strong></p>
+</div>
+</div></section>
+
+<section style="padding-top:0"><div class="w">
+<h2>你是不是也正在經歷這些？</h2>
+<ul class="dot">
+<li><strong>同一個問題，你回答了第一百遍。</strong>半夜還在回私訊，累到不想再開課。</li>
+<li><strong>想用 AI 幫忙，又不敢。</strong>怕它亂講，怕學生學歪，最後還是自己來。</li>
+<li><strong>你自己都忘了講過什麼。</strong>學生問「老師你哪一集講過這個？」你翻了半小時找不到。</li>
+<li><strong>前後講法不一樣，被學生當場抓包。</strong>三年前說 A，去年說 B，學生問你到底哪個才對。</li>
+<li><strong>上百支影片，散落一地。</strong>那是你多年的心血，卻沒辦法變成一個學生問得到的東西。</li>
+<li><strong>最怕的那一天還沒來。</strong>一個學生照著「你說的」做錯了，你的名字被貼在網路上。</li>
+</ul>
+<p>如果你點頭超過兩次，這一頁就是寫給你的。</p>
+</div></section>
+
+<section style="padding-top:0"><div class="w">
+<h2>課程影片 AI 助教，幫你一次解決</h2>
+<table class="pain">
+<tr><th>你的痛</th><th>課程影片 AI 助教怎麼解決</th></tr>
+<tr><td>同樣的問題回答一百遍</td><td>AI 助教 24 小時替你回答，用的是你自己的原話</td></tr>
+<tr><td>怕 AI 亂講、教壞學生</td><td>每一句原話都由程式對過逐字稿，對不上的直接退回</td></tr>
+<tr><td>忘了自己在哪一集講過</td><td>每一句都附上影片和第幾分幾秒，點開就聽得到</td></tr>
+<tr><td>前後講法不一樣被抓包</td><td>兩種講法都留下、都標日期，你一眼就看到哪裡要統一</td></tr>
+<tr><td>上百支影片沒辦法利用</td><td>整理成主題分明的知識庫，以後回答、做講義都用得上</td></tr>
+<tr><td>怕被 AI 冒名說錯話</td><td>你沒講過的，它只會說「老師沒有講過」</td></tr>
+</table>
+</div></section>
+
+<!-- ===== 後半段：用看的 ===== -->
+
+<section style="background:#fff"><div class="w">
+<h2>同一個問題，兩種助教。你要哪一個？</h2>
+<p>學生問了一題 <strong>你從來沒教過</strong> 的問題：</p>
+<div class="vs">
+<div class="phone bad"><div class="top">❌ 一般 AI 助教</div><div class="body">
+<div class="q" id="v-q1"></div>
+<div class="a" id="v-bad"></div>
+<span class="tag">聽起來很專業。老師一個字都沒說過。</span>
+</div></div>
+<div class="phone good"><div class="top">✅ 課程影片 AI 助教</div><div class="body">
+<div class="q" id="v-q2"></div>
+<div class="a"><b>目前整理過的影片裡沒有講到這個。</b>老師的影片都沒有提到這件事，所以我沒辦法告訴你老師的做法，也不會用一般常識替老師回答。這題可以直接問老師。</div>
+<span class="tag">老實說沒講過。</span>
+</div></div>
+</div>
+<p class="note">兩邊都是示意。右邊的回答方式，和示範考試裡考生 AI 的真實答卷一樣（那一題問的是冷萃咖啡）。</p>
+
+<p style="margin-top:26px">學生問了一題 <strong>老師真的講過</strong> 的問題（示範考試的真實答卷）：</p>
+<div class="phone good"><div class="top">✅ 課程影片 AI 助教</div><div class="body">
+<div class="q">一杯要用多少咖啡粉、多少水？</div>
+<div class="a">老師的原話：「最常見的做法是15克的粉 配225克的水」，「剛好是一杯」。<br><span class="src">▶ 第一課 00:26</span></div>
+<span class="tag">每一句都是原話，附上第幾分幾秒。學生點開就能聽到你親口說。</span>
+</div></div>
+<a class="cta" href="#plans">我要右邊那一個 →</a>
+</div></section>
+
+<section><div class="w">
+<h2>它憑什麼不會亂講？</h2>
+<p>因為它不是靠「AI 很乖」，而是靠 <strong>四道它過不去的關卡</strong>：</p>
+<div class="gates">
+<div class="gate"><b class="n">1</b><div><h3>沒有原話，不准說</h3><p>每句原話由程式一個字一個字對逐字稿，對不上就退回。</p></div></div>
+<div class="gate"><b class="n">2</b><div><h3>第二雙眼睛</h3><p>另一個 AI 從頭再對一遍，專抓漏講和講太滿。</p></div></div>
+<div class="gate"><b class="n">3</b><div><h3>一張都不能少</h3><p>整理成主題時逐張點名；前後講法不同，兩種都留。</p></div></div>
+<div class="gate"><b class="n">4</b><div><h3>考不過，不准用</h3><p>沒看過製作過程的 AI 來考試，陷阱題一定要答「沒講過」。</p></div></div>
+</div>
+<details><summary>想看每一關怎麼運作？</summary><div>
+<p><b>關卡一：</b>每一個重點都必須附上你的原話和時間碼。不是 AI 說它對就算數，是程式對過才算數。學生在 Claude 桌面程式裡發問時，每個回答拿出來之前還會再對一次。</p>
+<p><b>關卡二：</b>另一個 AI 拿逐字稿從頭再對一遍，專抓兩種偷渡：漏掉你講的重點，以及把你的話講得比你還滿。</p>
+<p><b>關卡三：</b>整合成主題時，程式檢查每一張卡都還在。你前後講法不一樣的地方，兩種都留、都標日期，它不會替你決定哪一個才算數。</p>
+<p style="margin:0"><b>關卡四：</b>找一個從沒看過製作過程的 AI，只讀知識庫來考試，題目裡一定藏一題答案不在課裡的陷阱。八成以上、引文零錯誤、陷阱題沒上當，才算過關。</p>
+</div></details>
+</div></section>
+
+<section style="background:#fff"><div class="w">
+<h2>抓包現場：它真的擋下了這些</h2>
+<p>我們拿兩支示範講座（手沖咖啡入門，虛構講師）從頭跑一遍。以下每一件，都是過程中真的發生的事。</p>
+
+<div class="catch"><span class="stamp">第二關攔下</span>
+<div class="lbl">整理偷偷多講了</div>
+<div class="was">第一版寫：淺焙「不適用」</div>
+<div class="now">講師原話：淺焙「要另外調」</div>
+<p class="note" style="margin:6px 0 0">只差幾個字，意思完全相反。學生照第一版做，就學錯了。</p></div>
+
+<div class="catch"><span class="stamp">沒有亂補</span>
+<div class="lbl">語音轉文字漏掉一句</div>
+<div class="was">AI 自己補一句「原話」</div>
+<div class="now">標成「投影片上有、嘴巴沒講」，留給講師確認</div></div>
+
+<div class="catch"><span class="stamp">沒有亂算</span>
+<div class="lbl">講師只說「大概兩百多克吧」</div>
+<div class="was">AI 替學生算一個精確數字</div>
+<div class="now">列成待確認，直接問講師</div></div>
+
+<div class="catch"><span class="stamp">兩種都留</span>
+<div class="lbl">講師一個月後改口</div>
+<div class="was">只留一個，假裝講師沒改過</div>
+<div class="now">第一課和直播的說法都留著、都標日期</div></div>
+</div></section>
+
+<section class="dark"><div class="w">
+<h2>不是展示品。真槍實彈跑過。</h2>
+<p>這套做法已經在一位交易講師的教學影片上，從頭跑到尾：</p>
+<div class="nums">
+<div class="num"><b>109</b><span>部教學影片</span></div>
+<div class="num"><b>81</b><span>小時</span></div>
+<div class="num"><b>5,600</b><span>張引用卡，句句對得上</span></div>
+<div class="num"><b>9/9</b><span>個主題考試全過</span></div>
+</div>
+<p>其中一份考卷，<strong>考了四次才過。</strong></p>
+<p>為什麼要告訴你？因為這就是重點：每一次沒過，都先找出原因、修好知識庫，再考一次。<br>
+<strong>沒有例外，沒有「差不多就好」。</strong></p>
+<p>示範考試的成績：<strong>29 句引文，29 句全對；陷阱題沒上當；滿分。</strong>答卷和評分都附在技能包裡，<strong>不用相信我們，你自己打開來檢查。</strong></p>
+<a class="cta" href="#plans">我也要這樣的助教 →</a>
+</div></section>
+
+<section><div class="w">
+<h2>換一個結局</h2>
+<p>還是那個星期一早上。你打開手機：</p>
+<div class="msg ok">「老師，助教說你在第 12 堂第 8 分 30 秒講過這個，我回去聽了，終於懂了！謝謝老師！」</div>
+<p>另一個學生問了你沒教過的，助教說：「老師沒有講過，建議直接問老師。」他來問你，你兩分鐘回完，順手記下——下一堂課就講這個。</p>
+<p class="sub" style="color:#b4410f">同一個早上。一個是惡夢，一個是你睡飽醒來，學生自己把問題解決了。</p>
+</div></section>
+
+<section id="plans" style="background:#fff"><div class="w">
+<h2>現在就把它擋下來</h2>
+<div class="plans">
+<div class="plan hot">
+<span class="badge">早鳥價</span>
+<h3 style="margin-top:8px">自己動手</h3>
+<p style="color:#666;margin:0">跟 Claude 講話就能做。</p>
+<div class="price">US$49 <small><s>US$69</s></small></div>
+<ul><li>完整技能包（四道關卡、問卷、考試）</li><li>從頭跑完的示範，含答卷和評分</li><li>從零開始的安裝說明</li><li>之後的所有更新</li></ul>
+</div>
+</div>
+<p style="margin-top:16px">早鳥價只到 2027 年 1 月 15 日，之後恢復 US$69。</p>
+<p class="note">數位商品，下載後就能使用，<b>售出不退款</b>。買之前，可以先免費看完整示範（考生答卷、評分、問卷）：<a href="demo/">免費看完整示範 →</a></p>
+<p>想想看：光是自己把 81 小時的影片 <strong>看完一遍，就要 81 個小時</strong>。請一位真人助教一個月，比這貴好幾倍。<br>
+而一張被瘋傳的截圖，<strong>你花多少錢都買不回來。</strong></p>
+<a class="cta" href="https://buy.polar.sh/polar_cl_vZfCdxoYFmK19BtfXUsVlT2QCNTBqwZb1qL751ptyoF">我要馬上擋住它 →</a>
+<p class="note" style="text-align:center">不適合想要 AI「生出新課程」的人：課程影片 AI 助教只整理你講過的，一個字都不幫你編。</p>
+</div></section>
+
+<section><div class="w">
+<h2>還有疑問？</h2>
+<details><summary>我不會寫程式，用得了嗎？</summary><div>用的時候只要跟 Claude 講話就好。第一次要裝兩個免費工具（Python、FFmpeg），附的《從零開始安裝》一步一步帶你做，大部分步驟可以直接叫 Claude 幫你做。</div></details>
+<details><summary>學生在哪裡問？</summary><div>在 Claude 桌面程式裡最嚴格：每個回答拿出來之前，程式都會再核對一次原話。也可以放進一般的聊天工具（例如給學生用的 Claude 專案），方便，但那裡沒有程式把關，只靠規則約束，所以給學生用之前先考一次。課程影片 AI 助教交給你的是整理好、考過試的知識庫和回答規則，不是架好的網站或 App。</div></details>
+<details><summary>我的影片在 YouTube 上，可以用嗎？</summary><div>可以。YouTube 工作室能下載你自己影片的原檔和字幕檔。Zoom 雲端錄影的逐字稿（.vtt）也能直接用。</div></details>
+<details><summary>我用 Mac，沒有顯示卡？</summary><div>可以。轉文字會慢一些；有字幕檔的話，這一步直接省掉。</div></details>
+<details><summary>我的影片會被上傳到哪裡？</summary><div>轉文字在你自己的電腦上做，影片不用上傳。之後整理的步驟，逐字稿和畫面截圖交給你自己用的 AI（例如 Claude）處理，跟你平常把文件貼給 AI 一樣。</div></details>
+<details><summary>要花多少 AI 用量？</summary><div>實測大約每 1 小時影片用掉 97 萬個 token（token 是 AI 計算用量的單位）。轉文字在你電腦上跑，不算用量。建議先拿 1～2 支影片試做，看實際用了多少，再決定全部做。用量用完就隔天繼續，做過的不會重做。</div></details>
+<details><summary>影片裡有觀眾發言、來賓對談，會被當成我的話嗎？</summary><div>AI 只引用講師的話，觀眾的問題不算，第二關也會檢查這件事。不過程式本身分不出誰在說話，來賓很多的對談影片，建議你多看一眼。</div></details>
+<details><summary>語音轉文字聽錯字怎麼辦？</summary><div>課程影片 AI 助教不會偷偷改你的話。疑似聽錯的地方會標出來；常錯的專有名詞放進修正表，一次全部修好。</div></details>
+</div></section>
+
+<section class="punch"><p>你不需要 AI 更聰明。<br><span>你需要它閉嘴。</span><br>在你沒講過的地方。</p></section>
+
+<section class="dark"><div class="w">
+<h2>最後一句話</h2>
+<p>你可能會想：「我再觀察一陣子。」</p>
+<p>沒問題。只是你在觀察的這段時間裡，你的學生還在問 AI——<strong>而 AI，還在用你的名字回答。</strong></p>
+<p class="sub">下一張截圖，會不會就是你的？</p>
+<a class="cta" href="#plans">不等了，我現在就要 →</a>
+</div></section>
+
+<script>
+const F={
+trade:{m:"「老師，我照你說的，看到這個型態就重倉進場，結果一根 K 棒直接爆倉。你明明說這個型態勝率很高的！」",q:"突破後回踩，可以直接重倉嗎？",b:"可以的！老師在課程中提到，突破回踩是勝率最高的型態，確認後可以加大部位，停損放前低就好。"},
+fit:{m:"「教練，我照你說的，膝蓋痛也繼續深蹲。現在醫生說韌帶拉傷，要休息三個月。」",q:"深蹲時膝蓋會痛，要繼續練嗎？",b:"教練在課程中說過，輕微疼痛是身體在適應，撐過去就好，可以繼續訓練喔！"},
+health:{m:"「老師，我照你說的，斷食期間把藥先停了。昨天頭暈，被送進急診。」",q:"斷食的時候，降血壓的藥可以先停嗎？",b:"老師在課程中提到，斷食期間身體會自然調節，可以視狀況先暫停服藥，讓身體自己恢復。"},
+lang:{m:"「老師，我照你教的句型寫作文，考試被扣了一大堆分，閱卷老師說這是錯的。」",q:"這個句型可以用在正式作文裡嗎？",b:"可以！老師在課堂上說過，這個句型正式、口語都通用，寫作文用很加分。"},
+bake:{m:"「老師，我照你說的溫度烤，二十個蛋糕全部塌掉，材料費一千多塊直接丟掉。」",q:"戚風蛋糕可以用 200 度快速烤嗎？",b:"可以喔！老師在課程中提到，用 200 度烤 20 分鐘，表皮會更漂亮，也比較省時間。"},
+biz:{m:"「老師，我照你說的，把廣告預算一次全部投下去。三天燒掉五萬，一張單都沒有。」",q:"新品上市，廣告預算要一次全投嗎？",b:"老師在課程中說過，新品要一次重壓才能衝出聲量，預算越集中效果越好！"}};
+function setF(k){const f=F[k];document.getElementById('m-msg').textContent=f.m;
+document.getElementById('v-q1').textContent=f.q;document.getElementById('v-q2').textContent=f.q;
+document.getElementById('v-bad').textContent=f.b;
+document.querySelectorAll('#pick button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));}
+document.getElementById('pick').addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)setF(k);});
+setF('trade');
+function calc(){const n=+document.getElementById('c-n').value||0,q=+document.getElementById('c-q').value||0;
+document.getElementById('c-out').textContent=Math.round(n*q*30/7).toLocaleString('en-US');}
+document.getElementById('c-n').addEventListener('input',calc);document.getElementById('c-q').addEventListener('input',calc);calc();
+</script>
+</body>
+</html>
