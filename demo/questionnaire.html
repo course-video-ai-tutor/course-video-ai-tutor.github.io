@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>請你確認的問題 — 手沖咖啡入門（示範）</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1d1d1f;--muted:#6b6b70;--line:#e2e2e0;--accent:#2f6f5e;--soft:#e3f0ec;--imp:#b45309}
+@media (prefers-color-scheme:dark){:root{--bg:#161618;--card:#1f1f22;--ink:#ececee;--muted:#a0a0a8;--line:#333338;--accent:#6cc3a8;--soft:#1f3a33;--imp:#f0a04b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 120px}h1{font-size:26px;margin:8px 0 4px}.lead{color:var(--muted);margin:0 0 18px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar button,.bar select{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.bar button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}.count{font-weight:600}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0}.q.done{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.meta{font-size:13px;color:var(--muted);display:flex;gap:10px}.imp{color:var(--imp);font-weight:600}.q h3{font-size:18px;margin:6px 0}
+.bg{color:var(--muted);font-size:14px;margin:0 0 10px;white-space:pre-wrap}label.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:8px;cursor:pointer}
+label.opt:hover{background:var(--soft)}label.opt input{margin-top:5px;transform:scale(1.2)}
+textarea{width:100%;min-height:56px;margin-top:8px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.topic{margin-top:28px;font-size:20px;border-left:4px solid var(--accent);padding-left:10px}.note{font-size:14px;color:var(--muted)}
+</style></head><body><main><h1>請你確認的問題 — 手沖咖啡入門（示範）</h1><p class="lead">這些是整理你的影片時，AI 沒把握、需要你本人說了才算的地方。都不用回去看影片。點一個選項；想補充就寫在下面的框；不想答可以跳過。填到一半關掉也沒關係，這台電腦的瀏覽器會記住。<br><b>填完按上面的「下載我的回答」</b>，把下載的檔案交給 AI 就好。</p>
+<div class="bar"><span class="count" id="count"></span><select id="filter"></select><button class="primary" id="dl"></button><span class="note" id="saved"></span></div>
+<div id="list"></div></main>
+<script>
+const QS=[{"id": "ratio-01", "topics": ["粉水比"], "importance": 3, "question": "第一課說「所有的豆子都用一比十五」，現在還是這樣嗎？", "background": "第一課（2026-01-05）說所有豆子都用 1:15；一個月後的直播問答（2026-02-10）說 1:15 是中焙和深焙的做法，淺焙改用 1:16。學生會看到兩種說法。", "options": ["中焙、深焙 1:15，淺焙 1:16", "全部都 1:15", "看情況（請寫在下面）", "都不是／我要補充（寫在下面）"]}, {"id": "water-01", "topics": ["粉水比"], "importance": 2, "question": "直播說一杯「大概兩百多克」，是指沖的時候倒進去的總水量，還是杯子裡的咖啡量？", "background": "直播問答（2026-02-10）有人問一杯要多少水，回答是「看你的杯子，差不多就好，大概兩百多克吧」。第一課的例子是 15 克粉配 225 克水。", "options": ["倒進去的總水量", "杯子裡的咖啡量", "都不是／我要補充（寫在下面）"]}, {"id": "time-01", "topics": ["研磨與時間"], "importance": 3, "question": "一杯從注水到滴完，目標是多久？三分鐘到三分半之間算正常嗎？", "background": "第一課的投影片寫目標是兩分三十秒到三分鐘，但口頭只說「超過三分半還在滴就是磨太細」。中間那半分鐘，學生不知道要不要調。", "options": ["目標 2:30～3:00，超過 3:00 就調粗一點", "2:30～3:30 都正常，超過 3:30 才調粗", "看豆子（請寫在下面）", "都不是／我要補充（寫在下面）"]}];const T={"title": "請你確認的問題", "lead": "這些是整理你的影片時，AI 沒把握、需要你本人說了才算的地方。都不用回去看影片。點一個選項；想補充就寫在下面的框；不想答可以跳過。填到一半關掉也沒關係，這台電腦的瀏覽器會記住。<br><b>填完按上面的「下載我的回答」<\/b>，把下載的檔案交給 AI 就好。", "all": "全部題目", "todo": "只看還沒答的", "top": "只看最重要的（★★★）", "dl": "下載我的回答", "saved": "已自動記住", "nosave": "（這個瀏覽器記不住，填完請馬上下載）", "n": "第 {} 題", "count": "已答 {} / {} 題", "note": "補充（可以不寫）", "none": "這個篩選下沒有題目。", "file": "my-answers"};const KEY="tutor-手沖咖啡入門-示範-";
+let ans={};try{ans=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){ans={}}
+const f=document.getElementById("filter");f.innerHTML=`<option value="all">${T.all}</option><option value="todo">${T.todo}</option><option value="3">${T.top}</option>`;
+document.getElementById("dl").textContent=T.dl;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(ans));document.getElementById("saved").textContent=T.saved}catch(e){document.getElementById("saved").textContent=T.nosave}}
+function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function done(id){const a=ans[id];return a&&(a.choice!==undefined||(a.note||"").trim())}
+function render(){const v=f.value;let h="",last="";
+QS.forEach((q,i)=>{if(v==="todo"&&done(q.id))return;if(v==="3"&&(q.importance||1)<3)return;
+const t=(q.topics||[]).join(" · ");if(t!==last){h+=`<h2 class="topic">${esc(t)}</h2>`;last=t}
+const a=ans[q.id]||{};h+=`<div class="q ${done(q.id)?"done":""}"><div class="meta"><span>${T.n.replace("{}",i+1)}</span><span class="imp">${"★".repeat(q.importance||1)}</span></div>
+<h3>${esc(q.question)}</h3><p class="bg">${esc(q.background)}</p>`;
+(q.options||[]).forEach((o,k)=>{h+=`<label class="opt"><input type="radio" name="${esc(q.id)}" value="${k}" ${a.choice===k?"checked":""}><span>${esc(o)}</span></label>`});
+h+=`<textarea data-id="${esc(q.id)}" placeholder="${esc(T.note)}">${esc(a.note||"")}</textarea></div>`});
+document.getElementById("list").innerHTML=h||`<p>${T.none}</p>`;count()}
+function count(){document.getElementById("count").textContent=T.count.replace("{}",QS.filter(q=>done(q.id)).length).replace("{}",QS.length)}
+document.addEventListener("change",e=>{const t=e.target;if(t.type==="radio"){(ans[t.name]=ans[t.name]||{}).choice=Number(t.value);save();t.closest(".q").classList.add("done");count()}if(t===f)render()});
+document.addEventListener("input",e=>{const t=e.target;if(t.tagName==="TEXTAREA"){(ans[t.dataset.id]=ans[t.dataset.id]||{}).note=t.value;save();count()}});
+document.getElementById("dl").onclick=()=>{const d=new Date();const stamp=d.toISOString().slice(0,10);
+const out={saved_at:d.toISOString(),answers:QS.map(q=>{const a=ans[q.id]||{};return{id:q.id,question:q.question,choice:a.choice===undefined?null:q.options[a.choice],note:(a.note||"").trim()}}).filter(x=>x.choice||x.note)};
+const b=new Blob([JSON.stringify(out,null,1)],{type:"application/json"});const u=URL.createObjectURL(b);const l=document.createElement("a");l.href=u;l.download=`${T.file}-${stamp}.json`;l.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+render();
+</script></body></html>
